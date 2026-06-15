@@ -57,7 +57,7 @@ public class Main {
             } else if (command.toLowerCase().startsWith("echo ")) {
                 System.out.println(command.substring(5));
             } else if (command.toLowerCase().startsWith("type ")) {
-                System.out.println(type(command.substring(5)));
+                System.out.println(type(command));
             } else {
                 System.out.println(command + ": command not found");
             }
