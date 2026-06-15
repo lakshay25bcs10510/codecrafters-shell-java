@@ -1,7 +1,8 @@
+import java.io.File;
 import java.util.Scanner;
 
 public class Main {
-    static boolean check(String arr[], String command) {
+    static boolean checkBuiltIn(String arr[], String command) {
         for (String s : arr) {
             if (s.equals(command)) {
                 return true;
@@ -10,9 +11,42 @@ public class Main {
         return false;
 
     }
+
+    static boolean checkExecutables(String command) {
+        // Implementation for checking executables in PATH
+        String path = System.getenv("PATH");
+        String[] directories = path.split(File.pathSeparator);
+        for (String dir : directories) {
+            File file = new File(dir, command);
+            if (file.exists() && file.canExecute()) {
+                file1 = file;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static File file1;
+
+    static String type(String command) {
+        // Implementation for type command
+        String builtIn[] = { "echo", "exit", "type" };
+        String typeCommand = command.substring(5);
+        boolean isBuiltIn = checkBuiltIn(builtIn, typeCommand);
+
+        if (isBuiltIn) {
+            return typeCommand + " is a shell builtin";
+        }
+        else if (checkExecutables(typeCommand)) {
+            return typeCommand + " is " + file1.getAbsolutePath();
+        }
+        else {
+            return typeCommand + ": not found";
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
-        String builtIn[] = {"echo", "exit", "type"};
         while (true) {
             System.out.print("$ ");
 
@@ -20,20 +54,11 @@ public class Main {
             String command = sc.nextLine();
             if (command.toLowerCase().equals("exit")) {
                 break;
-            }
-            else if (command.toLowerCase().startsWith("echo ")) {
+            } else if (command.toLowerCase().startsWith("echo ")) {
                 System.out.println(command.substring(5));
-            }
-            else if (command.toLowerCase().startsWith("type ")) {
-                String typeCommand = command.substring(5);
-                boolean isBuiltIn = check(builtIn, typeCommand);
-                if (isBuiltIn) {
-                    System.out.println(typeCommand + " is a shell builtin");
-                } else {
-                    System.out.println(typeCommand + ": not found");
-                }
-            }
-            else {
+            } else if (command.toLowerCase().startsWith("type ")) {
+
+            } else {
                 System.out.println(command + ": command not found");
             }
         }
