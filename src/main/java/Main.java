@@ -46,8 +46,8 @@ public class Main {
     static void executeCmd(String command) {
         ProcessBuilder pb = new ProcessBuilder(file1.getAbsolutePath());
         Process process = pb.start();
-        int exitCode = process.waitFor();
-        System.out.println(exitCode);
+        process.waitFor();
+        
     }
 
     public static void main(String[] args) throws Exception {
