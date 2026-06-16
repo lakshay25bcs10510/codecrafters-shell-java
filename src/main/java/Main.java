@@ -44,7 +44,7 @@ public class Main {
 
     static void executeCmd(String []parts) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(parts);
-        pb.command().set(0, getExecutables(parts[0]).getAbsolutePath());
+        //pb.command().set(0, getExecutables(parts[0]).getAbsolutePath());
 
         Process process = pb.start();
 
