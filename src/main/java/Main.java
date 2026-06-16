@@ -31,21 +31,26 @@ public class Main {
     static String type(String command) {
         // Implementation for type command
         String builtIn[] = { "echo", "exit", "type" };
-        String typeCommand = command.substring(5);
-        boolean isBuiltIn = checkBuiltIn(builtIn, typeCommand);
+        boolean isBuiltIn = checkBuiltIn(builtIn, command);
 
         if (isBuiltIn) {
-            return typeCommand + " is a shell builtin";
-        } else if (checkExecutables(typeCommand)) {
-            return typeCommand + " is " + file1.getAbsolutePath();
+            return command + " is a shell builtin";
+        } else if (checkExecutables(command)) {
+            return command + " is " + file1.getAbsolutePath();
         } else {
-            return typeCommand + ": not found";
+            return command + ": not found";
         }
     }
 
-    static void executeCmd(String command) {
-        ProcessBuilder pb = new ProcessBuilder(file1.getAbsolutePath());
+    static void executeCmd(String []parts) throws Exception {
+        ProcessBuilder pb = new ProcessBuilder(parts);
+        pb.command().set(0, file1.getAbsolutePath());
+
         Process process = pb.start();
+
+        process.getInputStream().transferTo(System.out);
+        process.getErrorStream().transferTo(System.err);
+
         process.waitFor();
         
     }
@@ -55,15 +60,18 @@ public class Main {
             System.out.print("$ ");
 
             Scanner sc = new Scanner(System.in);
-            String command = sc.nextLine();
+            String input = sc.nextLine();
+            String parts[] = input.split(" ");
+            String command = parts[0];
+            String rest = parts.length > 1 ? input.substring(command.length()).trim() : "";
             if (command.toLowerCase().equals("exit")) {
                 break;
-            } else if (command.toLowerCase().startsWith("echo ")) {
-                System.out.println(command.substring(5));
-            } else if (command.toLowerCase().startsWith("type ")) {
+            } else if (command.toLowerCase().equals("echo")) {
+                System.out.println(rest);
+            } else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(command));
-            } else if (checkExecutables(command)) {
-                executeCmd(command);
+            } else if (checkExecutables(input)) {
+                executeCmd(parts);
             } else {
                 System.out.println(command + ": command not found");
             }
