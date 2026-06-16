@@ -12,21 +12,21 @@ public class Main {
 
     }
 
-    static boolean checkExecutables(String command) {
+    static File getExecutables(String command) {
         // Implementation for checking executables in PATH
         String path = System.getenv("PATH");
         String[] directories = path.split(File.pathSeparator);
         for (String dir : directories) {
             File file = new File(dir, command);
             if (file.exists() && file.canExecute()) {
-                file1 = file;
-                return true;
+                //file1 = file;
+                return file;
             }
         }
-        return false;
+        return null;
     }
 
-    static File file1;
+    //static File file1;
 
     static String type(String command) {
         // Implementation for type command
@@ -35,8 +35,8 @@ public class Main {
 
         if (isBuiltIn) {
             return command + " is a shell builtin";
-        } else if (checkExecutables(command)) {
-            return command + " is " + file1.getAbsolutePath();
+        } else if (getExecutables(command) != null) {
+            return command + " is " + getExecutables(command).getAbsolutePath();
         } else {
             return command + ": not found";
         }
@@ -44,7 +44,7 @@ public class Main {
 
     static void executeCmd(String []parts) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(parts);
-        pb.command().set(0, file1.getAbsolutePath());
+        pb.command().set(0, getExecutables(parts[0]).getAbsolutePath());
 
         Process process = pb.start();
 
@@ -56,12 +56,12 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
         while (true) {
             System.out.print("$ ");
 
-            Scanner sc = new Scanner(System.in);
             String input = sc.nextLine();
-            String parts[] = input.split(" ");
+            String parts[] = input.trim().split("\\s+");
             String command = parts[0];
             String rest = parts.length > 1 ? input.substring(command.length()).trim() : "";
             if (command.toLowerCase().equals("exit")) {
@@ -69,8 +69,8 @@ public class Main {
             } else if (command.toLowerCase().equals("echo")) {
                 System.out.println(rest);
             } else if (command.toLowerCase().equals("type")) {
-                System.out.println(type(command));
-            } else if (checkExecutables(input)) {
+                System.out.println(type(rest));
+            } else if (getExecutables(command) != null) {
                 executeCmd(parts);
             } else {
                 System.out.println(command + ": command not found");
