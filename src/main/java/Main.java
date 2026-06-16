@@ -36,17 +36,21 @@ public class Main {
 
         if (isBuiltIn) {
             return typeCommand + " is a shell builtin";
-        }
-        else if (checkExecutables(typeCommand)) {
+        } else if (checkExecutables(typeCommand)) {
             return typeCommand + " is " + file1.getAbsolutePath();
-        }
-        else {
+        } else {
             return typeCommand + ": not found";
         }
     }
 
+    static void executeCmd(String command) {
+        ProcessBuilder pb = new ProcessBuilder(file1.getAbsolutePath());
+        Process process = pb.start();
+        int exitCode = process.waitFor();
+        System.out.println(exitCode);
+    }
+
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
         while (true) {
             System.out.print("$ ");
 
@@ -58,6 +62,8 @@ public class Main {
                 System.out.println(command.substring(5));
             } else if (command.toLowerCase().startsWith("type ")) {
                 System.out.println(type(command));
+            } else if (checkExecutables(command)) {
+                executeCmd(command);
             } else {
                 System.out.println(command + ": command not found");
             }
