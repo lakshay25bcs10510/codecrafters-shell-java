@@ -56,13 +56,13 @@ public class Main {
     static void changeDir(String path) {
         File dir = new File(path);
 
-        if (!dir.isAbsolute()) {
-            dir = new File(currentDir, path);
-        }
-        else if (path.equals("~")) {
+        if (path.equals("~")) {
             dir = new File(System.getProperty("user.home"));
         }
-        
+        else if (!dir.isAbsolute()) {
+            dir = new File(currentDir, path);
+        } 
+
         if (dir.exists() && dir.isDirectory()) {
             currentDir = dir.getAbsoluteFile();
         }
