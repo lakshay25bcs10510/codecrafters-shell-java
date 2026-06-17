@@ -59,12 +59,12 @@ public class Main {
         if (!dir.isAbsolute()) {
             dir = new File(currentDir, path);
         }
+        else if (path.equals("~")) {
+            dir = new File(System.getProperty("user.home"));
+        }
+        
         if (dir.exists() && dir.isDirectory()) {
             currentDir = dir.getAbsoluteFile();
-        }
-        else if (path.equals("~")) {
-            currentDir = new File(System.getProperty("user.home"));
-            path = System.getenv("HOME");
         }
         else {
             System.out.println("cd: " + path + ": No such file or directory");
