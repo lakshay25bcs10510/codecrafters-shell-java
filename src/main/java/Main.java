@@ -64,6 +64,7 @@ public class Main {
         }
         else if (path.equals("~")) {
             currentDir = new File(System.getProperty("user.home"));
+            path = System.getenv("HOME");
         }
         else {
             System.out.println("cd: " + path + ": No such file or directory");
