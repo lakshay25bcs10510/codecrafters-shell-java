@@ -27,7 +27,7 @@ public class Main {
 
     static String type(String command) {
         // Implementation for type command
-        String builtIn[] = { "echo", "exit", "type" };
+        String builtIn[] = { "echo", "exit", "type", "pwd"};
         boolean isBuiltIn = checkBuiltIn(builtIn, command);
 
         if (isBuiltIn) {
