@@ -41,7 +41,7 @@ public class Main {
 
     static void executeCmd(String []parts) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(parts);
-
+        pb.directory(currentDir);
         Process process = pb.start();
 
         process.getInputStream().transferTo(System.out);
@@ -51,10 +51,16 @@ public class Main {
         
     }
 
+    static File currentDir = new File(System.getProperty("user.dir"));
+
     static void changeDir(String path) {
         File dir = new File(path);
+
+        if (!dir.isAbsolute()) {
+            dir = new File(currentDir, path);
+        }
         if (dir.exists() && dir.isDirectory()) {
-            System.setProperty("user.dir", dir.getAbsolutePath());
+            currentDir = dir.getAbsoluteFile();
         }
         else {
             System.out.println("cd: " + path + ": No such file or directory");
@@ -83,7 +89,7 @@ public class Main {
                 executeCmd(parts);
             }
             else if(command.toLowerCase().equals("pwd")) {
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDir.getAbsolutePath());
             }
             else if (command.toLowerCase().equals("cd")) {
                 changeDir(rest);
