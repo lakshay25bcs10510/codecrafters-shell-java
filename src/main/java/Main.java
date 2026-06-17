@@ -51,6 +51,16 @@ public class Main {
         
     }
 
+    static void changeDir(String path) {
+        File dir = new File(path);
+        if (dir.exists() && dir.isDirectory()) {
+            System.setProperty("user.dir", dir.getAbsolutePath());
+        }
+        else {
+            System.out.println("cd: " + path + ": No such file or directory");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -72,8 +82,11 @@ public class Main {
             else if (getExecutables(command) != null) {
                 executeCmd(parts);
             }
-            else if(command.equals("pwd")) {
+            else if(command.toLowerCase().equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
+            }
+            else if (command.toLowerCase().equals("cd")) {
+                changeDir(rest);
             }
             else {
                 System.out.println(command + ": command not found");
