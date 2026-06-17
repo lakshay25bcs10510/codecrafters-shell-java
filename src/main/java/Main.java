@@ -19,14 +19,11 @@ public class Main {
         for (String dir : directories) {
             File file = new File(dir, command);
             if (file.exists() && file.canExecute()) {
-                //file1 = file;
                 return file;
             }
         }
         return null;
     }
-
-    //static File file1;
 
     static String type(String command) {
         // Implementation for type command
@@ -44,7 +41,6 @@ public class Main {
 
     static void executeCmd(String []parts) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(parts);
-        //pb.command().set(0, getExecutables(parts[0]).getAbsolutePath());
 
         Process process = pb.start();
 
@@ -66,13 +62,20 @@ public class Main {
             String rest = parts.length > 1 ? input.substring(command.length()).trim() : "";
             if (command.toLowerCase().equals("exit")) {
                 break;
-            } else if (command.toLowerCase().equals("echo")) {
+            }
+            else if (command.toLowerCase().equals("echo")) {
                 System.out.println(rest);
-            } else if (command.toLowerCase().equals("type")) {
+            }
+            else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
-            } else if (getExecutables(command) != null) {
+            }
+            else if (getExecutables(command) != null) {
                 executeCmd(parts);
-            } else {
+            }
+            else if(command.equals("pwd")) {
+                System.out.println(System.getProperty("user.dir"));
+            }
+            else {
                 System.out.println(command + ": command not found");
             }
         }
