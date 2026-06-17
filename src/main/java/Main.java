@@ -62,6 +62,9 @@ public class Main {
         if (dir.exists() && dir.isDirectory()) {
             currentDir = dir.getAbsoluteFile();
         }
+        else if (path.equals("~")) {
+            currentDir = new File(System.getProperty("user.home"));
+        }
         else {
             System.out.println("cd: " + path + ": No such file or directory");
         }
