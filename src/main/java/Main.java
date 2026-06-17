@@ -57,7 +57,7 @@ public class Main {
         File dir = new File(path);
 
         if (path.equals("~")) {
-            dir = new File(System.getProperty("user.home"));
+            dir = new File(System.getenv("HOME"));
         }
         else if (!dir.isAbsolute()) {
             dir = new File(currentDir, path);
