@@ -282,6 +282,18 @@ public class Main {
     }
 
     static void reapJobs() {
+        for (int i = 0; i < jobs.size(); i++) {
+            Job job = jobs.get(i);
+            if (job.status.equals("Done")) {}
+                if (i == jobs.size() - 1) {
+                    System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
+                } else if (i == jobs.size() - 2) {
+                    System.out.println("[" + job.jobId + "]-  " + job.status + "                 " + job.command);
+                } else {
+                    System.out.println("[" + job.jobId + "]   " + job.status + "                 " + job.command);
+                }
+            }
+        }
         for (int i = jobs.size() - 1; i >= 0; i--) {
             Job job = jobs.get(i);
             if (job.status.equals("Done")) {
