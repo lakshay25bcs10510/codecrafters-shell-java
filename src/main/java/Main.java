@@ -71,6 +71,15 @@ public class Main {
         }
     }
 
+    static void echo(String message) {
+        if (message.startsWith("'") && message.endsWith("'")) {
+            System.out.println(message.substring(1, message.length() - 1));
+        } 
+        else {
+            System.out.println(message);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -84,7 +93,8 @@ public class Main {
                 break;
             }
             else if (command.toLowerCase().equals("echo")) {
-                System.out.println(rest);
+
+                echo(rest);
             }
             else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
