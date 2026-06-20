@@ -76,7 +76,7 @@ public class Main {
             System.out.println(message.substring(1, message.length() - 1));
         } 
         else {
-            System.out.println(message);
+            System.out.println(message.trim());
         }
     }
 
