@@ -102,7 +102,8 @@ public class Main {
             p2.getErrorStream().transferTo(System.err);
 
             p2.waitFor();
-
+            p1.destroy();
+            pipeThread.join();
             return;
         }
 
