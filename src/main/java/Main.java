@@ -284,7 +284,7 @@ public class Main {
     static void reapJobs() {
         for (int i = 0; i < jobs.size(); i++) {
             Job job = jobs.get(i);
-            if (job.status.equals("Done")) {}
+            if (job.status.equals("Done")) {
                 if (i == jobs.size() - 1) {
                     System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
                 } else if (i == jobs.size() - 2) {
