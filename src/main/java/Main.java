@@ -9,6 +9,19 @@ public class Main {
         String operator;
     }
 
+    static class Job {
+        int jobId;
+        long pid;
+        String command;
+        String status;
+        Job(int jobId, long pid, String command, String status) {
+            this.jobId = jobId;
+            this.pid = pid;
+            this.command = command;
+            this.status = status;
+        }
+    }
+
     static boolean checkBuiltIn(String arr[], String command) {
         for (String s : arr) {
             if (s.equals(command)) {
@@ -48,6 +61,8 @@ public class Main {
 
     static int nextJobId = 1;
 
+    static List<Job> jobs = new ArrayList<>();
+
     static void executeCmd(String[] parts, boolean background) throws Exception {
         redirection r = parseRedirection(parts);
 
@@ -56,11 +71,12 @@ public class Main {
         Process process = pb.start();
 
         if (background) {
-            int jobId = nextJobId++;
+            int jobId = nextJobId;
             long pid = process.pid();
 
             System.out.println("[" + jobId + "] " + pid);
-
+            jobs.add(new Job(jobId, pid, String.join(" ", r.commandParts), "Running"));
+            nextJobId++;
             new Thread(() -> {
                 try {
                     process.getInputStream().transferTo(System.out);
@@ -236,6 +252,12 @@ public class Main {
         }
     }
 
+    static void jobs(String[] parts) {
+        for (Job job : jobs) {
+            System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -263,6 +285,7 @@ public class Main {
             } else if (command.toLowerCase().equals("cd")) {
                 changeDir(rest);
             } else if (command.toLowerCase().equals("jobs")) {
+                jobs(parts);
                 continue;
             } else {
                 System.out.println(command + ": command not found");
