@@ -56,9 +56,18 @@ public class Main {
         Process process = pb.start();
 
         if (r.outputFile != null) {
-            FileOutputStream fos = new FileOutputStream(r.outputFile);
-            process.getInputStream().transferTo(fos);
-            fos.close();
+            if (r.outputFile != null) {
+                if (r.operator.equals(">") || r.operator.equals("1>")) {
+                    FileOutputStream fos = new FileOutputStream(r.outputFile);
+                    process.getInputStream().transferTo(fos);
+                    fos.close();
+                }
+                else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
+                    FileOutputStream fos = new FileOutputStream(r.outputFile, true);
+                    process.getInputStream().transferTo(fos);
+                    fos.close();
+                }
+            }
         }
         else {
             process.getInputStream().transferTo(System.out);
