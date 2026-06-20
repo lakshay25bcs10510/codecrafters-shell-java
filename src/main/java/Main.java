@@ -299,7 +299,7 @@ public class Main {
     }
 
     static void reapJobs() {
-        for (int i = 0; i < jobs.size(); i++) {
+        /*for (int i = 0; i < jobs.size(); i++) {
             Job job = jobs.get(i);
             if (job.status.equals("Done")) {
                 if (i == jobs.size() - 1) {
@@ -310,7 +310,7 @@ public class Main {
                     System.out.println("[" + job.jobId + "]   " + job.status + "                 " + job.command);
                 }
             }
-        }
+        }*/
         for (int i = jobs.size() - 1; i >= 0; i--) {
             Job job = jobs.get(i);
             if (job.status.equals("Done")) {
