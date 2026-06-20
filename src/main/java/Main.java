@@ -75,6 +75,7 @@ public class Main {
 
         boolean inSingleQuote = false;
         boolean inDoubleQuote = false;
+        boolean escape = false;
 
         for (char c : input.toCharArray()) {
             if (c == '\'' && !inDoubleQuote) {
@@ -89,7 +90,15 @@ public class Main {
                     tokens.add(current.toString());
                     current.setLength(0);
                 }
-            } else {
+            } else if (escaped) {
+                current.append(c);
+                escape = false;
+                continue;
+            } else if (c == '\\') {
+                escape = true;
+                continue;
+            }
+            else {
                 current.append(c);
             }
         }
