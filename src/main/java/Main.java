@@ -154,7 +154,7 @@ public class Main {
             if (command.toLowerCase().equals("exit")) {
                 break;
             } else if (command.toLowerCase().equals("echo")) {
-                System.out.println(rest);
+                echo(parts);
             } else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
             } else if (getExecutables(command) != null) {
