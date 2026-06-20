@@ -157,7 +157,7 @@ public class Main {
         return r;
     }
 
-    static void echo(String[] parts) {
+    static void echo(String[] parts) throws IOException {
         redirection r = parseRedirection(parts);
         String output = String.join(" ", Arrays.copyOfRange(r.commandParts, 1, r.commandParts.length));
         if (r.outputFile != null) {
@@ -171,7 +171,7 @@ public class Main {
             }
         }
         else if (r.errorFile != null) {
-            File file = new File(r.errorFile);
+            new File(r.errorFile).createNewFile();
             System.err.println(output);
         }
         else {
