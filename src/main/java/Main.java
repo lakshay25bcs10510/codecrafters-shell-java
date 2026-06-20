@@ -1,4 +1,4 @@
-import java.io.File;
+import java.io.*;
 import java.util.*;
 
 public class Main {
@@ -110,6 +110,36 @@ public class Main {
         }
 
         return tokens;
+    }
+
+    static void echo(String[] parts) {
+        String rest = String.join(" ", Arrays.copyOfRange(parts, 1, parts.length));
+        boolean gs_present = false;
+        int gs_index = -1;
+        for (int i = 0; i < parts.length; i++) {
+            String s = parts[i];
+            if (s.equals(">") || s.equals("1>")) {
+                gs_present = true;
+                gs_index = i;
+                break;
+            }
+        }
+        if (gs_present) {
+            String output = String.join(" ", Arrays.copyOfRange(parts, gs_index + 1, parts.length));
+            String filename = String.join(" ", Arrays.copyOfRange(parts, 1, gs_index));
+            File file = new File(currentDir, filename);
+            try {
+                FileWriter fw = new FileWriter(file);
+                fw.write(output);
+                fw.close();
+            } catch (IOException e) {
+
+            }
+        }
+        else {
+            System.out.println(rest);
+        }
+
     }
 
     public static void main(String[] args) throws Exception {
