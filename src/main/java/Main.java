@@ -1,7 +1,14 @@
 import java.io.*;
 import java.util.*;
 
+
+
 public class Main {
+    static class redirection {
+        String commandParts[];
+        String outputFile;
+    }
+
     static boolean checkBuiltIn(String arr[], String command) {
         for (String s : arr) {
             if (s.equals(command)) {
@@ -40,11 +47,21 @@ public class Main {
     }
 
     static void executeCmd(String[] parts) throws Exception {
+        redirection r = parseRedirection(parts);
+
         ProcessBuilder pb = new ProcessBuilder(parts);
         pb.directory(currentDir);
         Process process = pb.start();
 
-        process.getInputStream().transferTo(System.out);
+        if (r.outputFile != null) {
+            FileOutputStream fos = new FileOutputStream(r.outputFile);
+            process.getInputStream().transferTo(fos);
+            fos.close();
+        }
+        else {
+            process.getInputStream().transferTo(System.out);
+        }
+
         process.getErrorStream().transferTo(System.err);
 
         process.waitFor();
@@ -112,34 +129,36 @@ public class Main {
         return tokens;
     }
 
-    static void echo(String[] parts) {
-        String rest = String.join(" ", Arrays.copyOfRange(parts, 1, parts.length));
-        boolean gs_present = false;
-        int gs_index = -1;
+    static redirection parseRedirection(String[] parts) {
+        redirection r = new redirection();
         for (int i = 0; i < parts.length; i++) {
-            String s = parts[i];
-            if (s.equals(">") || s.equals("1>")) {
-                gs_present = true;
-                gs_index = i;
-                break;
+            if (parts[i].equals(">") || parts[i].equals("1>")) {
+                r.commandParts = Arrays.copyOfRange(parts, 0, i);
+                r.outputFile = parts[i + 1];
+                return r;
             }
         }
-        if (gs_present) {
-            String output = String.join(" ", Arrays.copyOfRange(parts, gs_index + 1, parts.length));
-            String filename = String.join(" ", Arrays.copyOfRange(parts, 1, gs_index));
-            File file = new File(currentDir, filename);
+        r.commandParts = parts;
+        r.outputFile = null;
+        return r;
+    }
+
+    static void echo(String[] parts) {
+        redirection r = parseRedirection(parts);
+        String output = String.join(" ", Arrays.copyOfRange(r.commandParts, 1, r.commandParts.length));
+        if (r.outputFile != null) {
             try {
+                File file = new File(r.outputFile);
                 FileWriter fw = new FileWriter(file);
                 fw.write(output);
                 fw.close();
             } catch (IOException e) {
-
+                e.printStackTrace();
             }
         }
         else {
-            System.out.println(rest);
+            System.out.println(output);
         }
-
     }
 
     public static void main(String[] args) throws Exception {
