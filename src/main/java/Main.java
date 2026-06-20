@@ -150,7 +150,7 @@ public class Main {
             try {
                 File file = new File(r.outputFile);
                 FileWriter fw = new FileWriter(file);
-                fw.write(output);
+                fw.write(output + "\n");
                 fw.close();
             } catch (IOException e) {
                 e.printStackTrace();
