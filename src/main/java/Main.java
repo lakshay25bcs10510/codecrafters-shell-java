@@ -1,8 +1,6 @@
 import java.io.*;
 import java.util.*;
 
-
-
 public class Main {
     static class redirection {
         String commandParts[];
@@ -48,12 +46,35 @@ public class Main {
         }
     }
 
-    static void executeCmd(String[] parts) throws Exception {
+    static int nextJobId = 1;
+
+    static void executeCmd(String[] parts, boolean background) throws Exception {
         redirection r = parseRedirection(parts);
 
         ProcessBuilder pb = new ProcessBuilder(r.commandParts);
         pb.directory(currentDir);
         Process process = pb.start();
+
+        if (background) {
+            int jobId = nextJobId++;
+            long pid = process.pid();
+
+            System.out.println("[" + jobId + "] " + pid);
+
+            new Thread(() -> {
+                try {
+                    process.waitFor();
+
+                    synchronized (System.out) {
+                        System.out.println("[" + jobId + "] Done");
+                    }
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+
+            return;
+        }
 
         if (r.outputFile != null) {
             if (r.outputFile != null) {
@@ -61,15 +82,13 @@ public class Main {
                     FileOutputStream fos = new FileOutputStream(r.outputFile);
                     process.getInputStream().transferTo(fos);
                     fos.close();
-                }
-                else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
+                } else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
                     FileOutputStream fos = new FileOutputStream(r.outputFile, true);
                     process.getInputStream().transferTo(fos);
                     fos.close();
                 }
             }
-        }
-        else {
+        } else {
             process.getInputStream().transferTo(System.out);
         }
 
@@ -78,14 +97,12 @@ public class Main {
                 FileOutputStream fos = new FileOutputStream(r.errorFile);
                 process.getErrorStream().transferTo(fos);
                 fos.close();
-            }
-            else if (r.operator.equals("2>>")) {
+            } else if (r.operator.equals("2>>")) {
                 FileOutputStream fos = new FileOutputStream(r.errorFile, true);
                 process.getErrorStream().transferTo(fos);
                 fos.close();
             }
-        }
-        else {
+        } else {
             process.getErrorStream().transferTo(System.err);
         }
 
@@ -141,8 +158,7 @@ public class Main {
                     tokens.add(current.toString());
                     current.setLength(0);
                 }
-            }
-            else {
+            } else {
                 current.append(c);
             }
         }
@@ -162,20 +178,17 @@ public class Main {
                 r.outputFile = parts[i + 1];
                 r.operator = parts[i];
                 return r;
-            }
-            else if (parts[i].equals("2>")) {
+            } else if (parts[i].equals("2>")) {
                 r.commandParts = Arrays.copyOfRange(parts, 0, i);
                 r.errorFile = parts[i + 1];
                 r.operator = parts[i];
                 return r;
-            }
-            else if (parts[i].equals(">>") || parts[i].equals("1>>")) {
+            } else if (parts[i].equals(">>") || parts[i].equals("1>>")) {
                 r.commandParts = Arrays.copyOfRange(parts, 0, i);
                 r.outputFile = parts[i + 1];
                 r.operator = parts[i];
                 return r;
-            }
-            else if (parts[i].equals("2>>")) {
+            } else if (parts[i].equals("2>>")) {
                 r.commandParts = Arrays.copyOfRange(parts, 0, i);
                 r.errorFile = parts[i + 1];
                 r.operator = parts[i];
@@ -201,8 +214,7 @@ public class Main {
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
-            }
-            else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
+            } else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
                 try {
                     File file = new File(r.outputFile);
                     FileWriter fw = new FileWriter(file, true);
@@ -212,12 +224,10 @@ public class Main {
                     e.printStackTrace();
                 }
             }
-        }
-        else if (r.errorFile != null) {
+        } else if (r.errorFile != null) {
             new File(r.errorFile).createNewFile();
             System.err.println(output);
-        }
-        else {
+        } else {
             System.out.println(output);
         }
     }
@@ -230,7 +240,12 @@ public class Main {
             String input = sc.nextLine();
             String parts[] = tokenize(input).toArray(new String[0]);
             String command = parts[0];
-            String rest = String.join(" ",Arrays.copyOfRange(parts, 1, parts.length));
+            String rest = String.join(" ", Arrays.copyOfRange(parts, 1, parts.length));
+            boolean background = false;
+            if (parts.length > 0 && parts[parts.length - 1].equals("&")) {
+                background = true;
+                parts = Arrays.copyOf(parts, parts.length - 1);
+            }
             if (command.toLowerCase().equals("exit")) {
                 break;
             } else if (command.toLowerCase().equals("echo")) {
@@ -238,7 +253,7 @@ public class Main {
             } else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
             } else if (getExecutables(command) != null) {
-                executeCmd(parts);
+                executeCmd(parts, background);
             } else if (command.toLowerCase().equals("pwd")) {
                 System.out.println(currentDir.getAbsolutePath());
             } else if (command.toLowerCase().equals("cd")) {
