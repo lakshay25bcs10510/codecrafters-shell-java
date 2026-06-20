@@ -253,8 +253,17 @@ public class Main {
     }
 
     static void jobs(String[] parts) {
-        for (Job job : jobs) {
-            System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
+        for (int i = 0; i < jobs.size(); i++) {
+            Job job = jobs.get(i);
+            if (i == jobs.size() - 1) {}
+                System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
+            }
+            else if (i == jobs.size() - 2) {
+                System.out.println("[" + job.jobId + "]-  " + job.status + "                 " + job.command);
+            }
+            else {
+                System.out.println("[" + job.jobId + "]   " + job.status + "                 " + job.command);
+            }
         }
     }
 
