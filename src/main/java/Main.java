@@ -36,7 +36,7 @@ public class Main {
 
     static String type(String command) {
         // Implementation for type command
-        String builtIn[] = { "echo", "exit", "type", "pwd" };
+        String builtIn[] = { "echo", "exit", "type", "pwd", "jobs" };
         boolean isBuiltIn = checkBuiltIn(builtIn, command);
 
         if (isBuiltIn) {
@@ -243,6 +243,8 @@ public class Main {
                 System.out.println(currentDir.getAbsolutePath());
             } else if (command.toLowerCase().equals("cd")) {
                 changeDir(rest);
+            } else if (command.toLowerCase().equals("jobs")) {
+                break;
             } else {
                 System.out.println(command + ": command not found");
             }
