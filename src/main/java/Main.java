@@ -49,7 +49,7 @@ public class Main {
     static void executeCmd(String[] parts) throws Exception {
         redirection r = parseRedirection(parts);
 
-        ProcessBuilder pb = new ProcessBuilder(parts);
+        ProcessBuilder pb = new ProcessBuilder(r.commandParts);
         pb.directory(currentDir);
         Process process = pb.start();
 
