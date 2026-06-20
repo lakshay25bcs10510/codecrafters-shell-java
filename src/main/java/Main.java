@@ -255,13 +255,11 @@ public class Main {
     static void jobs(String[] parts) {
         for (int i = 0; i < jobs.size(); i++) {
             Job job = jobs.get(i);
-            if (i == jobs.size() - 1) {}
+            if (i == jobs.size() - 1) {
                 System.out.println("[" + job.jobId + "]+  " + job.status + "                 " + job.command);
-            }
-            else if (i == jobs.size() - 2) {
+            } else if (i == jobs.size() - 2) {
                 System.out.println("[" + job.jobId + "]-  " + job.status + "                 " + job.command);
-            }
-            else {
+            } else {
                 System.out.println("[" + job.jobId + "]   " + job.status + "                 " + job.command);
             }
         }
