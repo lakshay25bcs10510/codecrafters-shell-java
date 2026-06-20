@@ -59,7 +59,21 @@ public class Main {
         }
     }
 
-    static int nextJobId = 1;
+    static int getNextJobId () {
+        int id = 1;
+        while (true) {boolean used = false;
+            for (Job job : jobs) {
+                if (job.jobId == id) {
+                    used = true;
+                    break;
+                }
+            }
+            if (!used) {
+                return id;
+            }
+            id++;
+        }
+    };
 
     static List<Job> jobs = new ArrayList<>();
 
@@ -71,13 +85,12 @@ public class Main {
         Process process = pb.start();
 
         if (background) {
-            int jobId = nextJobId;
+            int jobId = getNextJobId();
             long pid = process.pid();
 
             System.out.println("[" + jobId + "] " + pid);
             Job job = new Job(jobId, pid, String.join(" ", r.commandParts), "Running");
             jobs.add(job);
-            nextJobId++;
             new Thread(() -> {
                 try {
                     process.getInputStream().transferTo(System.out);
