@@ -281,6 +281,15 @@ public class Main {
         }
     }
 
+    static void reapJobs() {
+        for (int i = jobs.size() - 1; i >= 0; i--) {
+            Job job = jobs.get(i);
+            if (job.status.equals("Done")) {
+                jobs.remove(i);
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -314,7 +323,7 @@ public class Main {
                 System.out.println(command + ": command not found");
             }
 
-            jobs(parts);
+            reapJobs();
         }
     }
 }
