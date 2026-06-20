@@ -171,7 +171,7 @@ public class Main {
             }
         }
         else if (r.errorFile != null) {
-            System.out.println(output);
+            File file = new File(r.errorFile);
         }
         else {
             System.out.println(output);
