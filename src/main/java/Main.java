@@ -171,14 +171,7 @@ public class Main {
             }
         }
         else if (r.errorFile != null) {
-            try {
-                File file = new File(r.errorFile);
-                FileWriter fw = new FileWriter(file);
-                fw.write(output + "\n");
-                fw.close();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            System.out.println(output);
         }
         else {
             System.out.println(output);
