@@ -78,6 +78,15 @@ public class Main {
         boolean escaped = false;
 
         for (char c : input.toCharArray()) {
+            if (escaped) {
+                current.append(c);
+                escaped = false;
+                continue;
+            }
+            if (c == '\\' && !inSingleQuote) {
+                escaped = true;
+                continue;
+            }
             if (c == '\'' && !inDoubleQuote) {
                 inSingleQuote = !inSingleQuote;
             } else if (c == '"' && !inSingleQuote) {
@@ -90,13 +99,6 @@ public class Main {
                     tokens.add(current.toString());
                     current.setLength(0);
                 }
-            } else if (escaped) {
-                current.append(c);
-                escaped = false;
-                continue;
-            } else if (c == '\\') {
-                escaped = true;
-                continue;
             }
             else {
                 current.append(c);
