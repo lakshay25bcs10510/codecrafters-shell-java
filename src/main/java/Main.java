@@ -7,6 +7,7 @@ public class Main {
     static class redirection {
         String commandParts[];
         String outputFile;
+        String errorFile;
     }
 
     static boolean checkBuiltIn(String arr[], String command) {
@@ -62,7 +63,14 @@ public class Main {
             process.getInputStream().transferTo(System.out);
         }
 
-        process.getErrorStream().transferTo(System.err);
+        if (r.errorFile != null) {
+            FileOutputStream fos = new FileOutputStream(r.errorFile);
+            process.getErrorStream().transferTo(fos);
+            fos.close();
+        }
+        else {
+            process.getErrorStream().transferTo(System.err);
+        }
 
         process.waitFor();
 
@@ -137,9 +145,15 @@ public class Main {
                 r.outputFile = parts[i + 1];
                 return r;
             }
+            else if (parts[i].equals("2>")) {
+                r.commandParts = Arrays.copyOfRange(parts, 0, i);
+                r.errorFile = parts[i + 1];
+                return r;
+            }
         }
         r.commandParts = parts;
         r.outputFile = null;
+        r.errorFile = null;
         return r;
     }
 
