@@ -14,6 +14,7 @@ public class Main {
         long pid;
         String command;
         String status;
+
         Job(int jobId, long pid, String command, String status) {
             this.jobId = jobId;
             this.pid = pid;
@@ -59,9 +60,10 @@ public class Main {
         }
     }
 
-    static int getNextJobId () {
+    static int getNextJobId() {
         int id = 1;
-        while (true) {boolean used = false;
+        while (true) {
+            boolean used = false;
             for (Job job : jobs) {
                 if (job.jobId == id) {
                     used = true;
@@ -111,6 +113,8 @@ public class Main {
                 try {
                     process.waitFor();
                     job.status = "Done";
+                    System.out.println(
+                            "[" + job.jobId + "]+ Done\t\t\t" + job.command);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
