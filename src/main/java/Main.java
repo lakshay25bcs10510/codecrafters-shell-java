@@ -63,12 +63,16 @@ public class Main {
 
             new Thread(() -> {
                 try {
-                    process.waitFor();
+                    process.getInputStream().transferTo(System.out);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }).start();
 
-                    synchronized (System.out) {
-                        System.out.println("[" + jobId + "] Done");
-                    }
-                } catch (InterruptedException e) {
+            new Thread(() -> {
+                try {
+                    process.getErrorStream().transferTo(System.err);
+                } catch (IOException e) {
                     e.printStackTrace();
                 }
             }).start();
