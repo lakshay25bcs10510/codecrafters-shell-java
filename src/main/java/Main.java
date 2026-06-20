@@ -80,19 +80,14 @@ public class Main {
     static List<Job> jobs = new ArrayList<>();
 
     static void executeCmd(String[] parts, boolean background, int pipe) throws Exception {
-        redirection r = parseRedirection(parts);
-
-        ProcessBuilder pb = new ProcessBuilder(r.commandParts);
-        pb.directory(currentDir);
-        Process process = pb.start();
-
+        
         if (pipe != -1) {
             String[] left = Arrays.copyOfRange(parts, 0, pipe);
             String[] right = Arrays.copyOfRange(parts, pipe + 1, parts.length);
-
+            
             Process p1 = new ProcessBuilder(left).directory(currentDir).start();
             Process p2 = new ProcessBuilder(right).directory(currentDir).start();
-
+            
             new Thread(() -> {
                 try {
                     p1.getInputStream().transferTo(p2.getOutputStream());
@@ -101,14 +96,22 @@ public class Main {
                     e.printStackTrace();
                 }
             }).start();
-
+            
             p2.getInputStream().transferTo(System.out);
             p2.getErrorStream().transferTo(System.err);
-
+            
             p1.waitFor();
             p2.waitFor();
+        
+            return;
         }
 
+        redirection r = parseRedirection(parts);
+
+        ProcessBuilder pb = new ProcessBuilder(r.commandParts);
+        pb.directory(currentDir);
+        Process process = pb.start();
+        
         if (background) {
             int jobId = getNextJobId();
             long pid = process.pid();
