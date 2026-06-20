@@ -1,7 +1,5 @@
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class Main {
     static boolean checkBuiltIn(String arr[], String command) {
@@ -111,7 +109,7 @@ public class Main {
             String input = sc.nextLine();
             String parts[] = tokenize(input).toArray(new String[0]);
             String command = parts[0];
-            String rest = parts.length > 1 ? input.substring(command.length()).trim() : "";
+            String rest = String.join(" ",Arrays.copyOfRange(parts, 1, parts.length));
             if (command.toLowerCase().equals("exit")) {
                 break;
             } else if (command.toLowerCase().equals("echo")) {
