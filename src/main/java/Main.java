@@ -8,6 +8,7 @@ public class Main {
         String commandParts[];
         String outputFile;
         String errorFile;
+        String operator;
     }
 
     static boolean checkBuiltIn(String arr[], String command) {
@@ -64,9 +65,16 @@ public class Main {
         }
 
         if (r.errorFile != null) {
-            FileOutputStream fos = new FileOutputStream(r.errorFile);
-            process.getErrorStream().transferTo(fos);
-            fos.close();
+            if (r.operator.equals("2>")) {
+                FileOutputStream fos = new FileOutputStream(r.errorFile);
+                process.getErrorStream().transferTo(fos);
+                fos.close();
+            }
+            else if (r.operator.equals("2>>")) {
+                FileOutputStream fos = new FileOutputStream(r.errorFile, true);
+                process.getErrorStream().transferTo(fos);
+                fos.close();
+            }
         }
         else {
             process.getErrorStream().transferTo(System.err);
@@ -143,11 +151,25 @@ public class Main {
             if (parts[i].equals(">") || parts[i].equals("1>")) {
                 r.commandParts = Arrays.copyOfRange(parts, 0, i);
                 r.outputFile = parts[i + 1];
+                r.operator = parts[i];
                 return r;
             }
             else if (parts[i].equals("2>")) {
                 r.commandParts = Arrays.copyOfRange(parts, 0, i);
                 r.errorFile = parts[i + 1];
+                r.operator = parts[i];
+                return r;
+            }
+            else if (parts[i].equals(">>") || parts[i].equals("1>>")) {
+                r.commandParts = Arrays.copyOfRange(parts, 0, i);
+                r.outputFile = parts[i + 1];
+                r.operator = parts[i];
+                return r;
+            }
+            else if (parts[i].equals("2>>")) {
+                r.commandParts = Arrays.copyOfRange(parts, 0, i);
+                r.errorFile = parts[i + 1];
+                r.operator = parts[i];
                 return r;
             }
         }
@@ -161,13 +183,25 @@ public class Main {
         redirection r = parseRedirection(parts);
         String output = String.join(" ", Arrays.copyOfRange(r.commandParts, 1, r.commandParts.length));
         if (r.outputFile != null) {
-            try {
-                File file = new File(r.outputFile);
-                FileWriter fw = new FileWriter(file);
-                fw.write(output + "\n");
-                fw.close();
-            } catch (IOException e) {
-                e.printStackTrace();
+            if (r.operator.equals(">") || r.operator.equals("1>")) {
+                try {
+                    File file = new File(r.outputFile);
+                    FileWriter fw = new FileWriter(file);
+                    fw.write(output + "\n");
+                    fw.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            else if (r.operator.equals(">>") || r.operator.equals("1>>")) {
+                try {
+                    File file = new File(r.outputFile);
+                    FileWriter fw = new FileWriter(file, true);
+                    fw.write(output + "\n");
+                    fw.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
         }
         else if (r.errorFile != null) {
