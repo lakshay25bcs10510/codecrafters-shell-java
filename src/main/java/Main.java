@@ -170,6 +170,16 @@ public class Main {
                 e.printStackTrace();
             }
         }
+        else if (r.errorFile != null) {
+            try {
+                File file = new File(r.errorFile);
+                FileWriter fw = new FileWriter(file);
+                fw.write(output + "\n");
+                fw.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
         else {
             System.out.println(output);
         }
