@@ -1,4 +1,6 @@
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -27,7 +29,7 @@ public class Main {
 
     static String type(String command) {
         // Implementation for type command
-        String builtIn[] = { "echo", "exit", "type", "pwd"};
+        String builtIn[] = { "echo", "exit", "type", "pwd" };
         boolean isBuiltIn = checkBuiltIn(builtIn, command);
 
         if (isBuiltIn) {
@@ -39,7 +41,7 @@ public class Main {
         }
     }
 
-    static void executeCmd(String []parts) throws Exception {
+    static void executeCmd(String[] parts) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(parts);
         pb.directory(currentDir);
         Process process = pb.start();
@@ -48,7 +50,7 @@ public class Main {
         process.getErrorStream().transferTo(System.err);
 
         process.waitFor();
-        
+
     }
 
     static File currentDir = new File(System.getProperty("user.dir"));
@@ -58,26 +60,47 @@ public class Main {
 
         if (path.equals("~")) {
             dir = new File(System.getenv("HOME"));
-        }
-        else if (!dir.isAbsolute()) {
+        } else if (!dir.isAbsolute()) {
             dir = new File(currentDir, path);
-        } 
+        }
 
         if (dir.exists() && dir.isDirectory()) {
             currentDir = dir.getAbsoluteFile();
-        }
-        else {
+        } else {
             System.out.println("cd: " + path + ": No such file or directory");
         }
     }
 
-    static void echo(String message) {
-        if (message.startsWith("'") && message.endsWith("'")) {
-            System.out.println(message.substring(1, message.length() - 1));
-        } 
-        else {
-            System.out.println(message.trim());
+    static List<String> tokenize(String input) {
+        List<String> tokens = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
+
+        for (char c : input.toCharArray()) {
+            if (c == '\'' && !inDoubleQuote) {
+                inSingleQuote = !inSingleQuote;
+            } else if (c == '"' && !inSingleQuote) {
+                inDoubleQuote = !inDoubleQuote;
+            } else if (Character.isWhitespace(c)
+                    && !inSingleQuote
+                    && !inDoubleQuote) {
+
+                if (current.length() > 0) {
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+            } else {
+                current.append(c);
+            }
         }
+
+        if (current.length() > 0) {
+            tokens.add(current.toString());
+        }
+
+        return tokens;
     }
 
     public static void main(String[] args) throws Exception {
@@ -86,29 +109,22 @@ public class Main {
             System.out.print("$ ");
 
             String input = sc.nextLine();
-            String parts[] = input.trim().split("\\s+");
+            String parts[] = tokenize(input).toArray(new String[0]);
             String command = parts[0];
             String rest = parts.length > 1 ? input.substring(command.length()).trim() : "";
             if (command.toLowerCase().equals("exit")) {
                 break;
-            }
-            else if (command.toLowerCase().equals("echo")) {
-
-                echo(rest);
-            }
-            else if (command.toLowerCase().equals("type")) {
+            } else if (command.toLowerCase().equals("echo")) {
+                System.out.println(rest);
+            } else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
-            }
-            else if (getExecutables(command) != null) {
+            } else if (getExecutables(command) != null) {
                 executeCmd(parts);
-            }
-            else if(command.toLowerCase().equals("pwd")) {
+            } else if (command.toLowerCase().equals("pwd")) {
                 System.out.println(currentDir.getAbsolutePath());
-            }
-            else if (command.toLowerCase().equals("cd")) {
+            } else if (command.toLowerCase().equals("cd")) {
                 changeDir(rest);
-            }
-            else {
+            } else {
                 System.out.println(command + ": command not found");
             }
         }
