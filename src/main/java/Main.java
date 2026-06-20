@@ -75,7 +75,8 @@ public class Main {
             long pid = process.pid();
 
             System.out.println("[" + jobId + "] " + pid);
-            jobs.add(new Job(jobId, pid, String.join(" ", r.commandParts), "Running"));
+            Job job = new Job(jobId, pid, String.join(" ", r.commandParts), "Running");
+            jobs.add(job);
             nextJobId++;
             new Thread(() -> {
                 try {
@@ -89,6 +90,15 @@ public class Main {
                 try {
                     process.getErrorStream().transferTo(System.err);
                 } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+
+            new Thread(() -> {
+                try {
+                    process.waitFor();
+                    job.status = "Done";
+                } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }).start();
@@ -261,6 +271,12 @@ public class Main {
                 System.out.println("[" + job.jobId + "]-  " + job.status + "                 " + job.command);
             } else {
                 System.out.println("[" + job.jobId + "]   " + job.status + "                 " + job.command);
+            }
+        }
+        for (int i = jobs.size() - 1; i >= 0; i--) {
+            Job job = jobs.get(i);
+            if (job.status.equals("Done")) {
+                jobs.remove(i);
             }
         }
     }
