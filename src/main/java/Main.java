@@ -244,7 +244,7 @@ public class Main {
             } else if (command.toLowerCase().equals("cd")) {
                 changeDir(rest);
             } else if (command.toLowerCase().equals("jobs")) {
-                break;
+                continue;
             } else {
                 System.out.println(command + ": command not found");
             }
