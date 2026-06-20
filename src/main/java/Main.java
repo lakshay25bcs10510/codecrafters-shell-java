@@ -210,7 +210,22 @@ public class Main {
 
         for (char c : input.toCharArray()) {
             if (escaped) {
-                current.append(c);
+                switch (c) {
+                    case 'n':
+                        current.append('\n');
+                        break;
+                    case 't':
+                        current.append('\t');
+                        break;
+                    case '\\':
+                        current.append('\\');
+                        break;
+                    case '"':
+                        current.append('"');
+                        break;
+                    default:
+                        current.append(c);
+                }
                 escaped = false;
                 continue;
             }
