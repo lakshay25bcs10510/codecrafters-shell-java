@@ -332,26 +332,77 @@ public class Main {
         return commands;
     }
 
+    static boolean isBuiltin(String cmd) {
+        return cmd.equals("echo")
+                || cmd.equals("pwd")
+                || cmd.equals("type");
+    }
+
+    static String runBuiltin(String[] parts) {
+
+        String cmd = parts[0];
+
+        if (cmd.equals("echo")) {
+            return String.join(" ",
+                    Arrays.copyOfRange(parts, 1, parts.length))
+                    + "\n";
+        }
+
+        if (cmd.equals("pwd")) {
+            return currentDir.getAbsolutePath() + "\n";
+        }
+
+        if (cmd.equals("type")) {
+            String arg = parts.length > 1 ? parts[1] : "";
+            return type(arg) + "\n";
+        }
+
+        return "";
+    }
+
     static void executePipeline(String[] parts) throws Exception {
 
         List<String[]> commands = parsePipeline(parts);
 
-        List<ProcessBuilder> builders = new ArrayList<>();
+        byte[] currentInput = null;
 
         for (String[] cmd : commands) {
-            ProcessBuilder pb = new ProcessBuilder(cmd);
-            pb.directory(currentDir);
-            builders.add(pb);
+
+            String name = cmd[0];
+
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+            if (isBuiltin(name)) {
+
+                String result = runBuiltin(cmd);
+
+                output.write(result.getBytes());
+            } else {
+
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+
+                pb.directory(currentDir);
+
+                Process process = pb.start();
+
+                if (currentInput != null) {
+
+                    OutputStream stdin = process.getOutputStream();
+
+                    stdin.write(currentInput);
+                    stdin.close();
+                }
+
+                process.getInputStream()
+                        .transferTo(output);
+
+                process.waitFor();
+            }
+
+            currentInput = output.toByteArray();
         }
 
-        List<Process> processes = ProcessBuilder.startPipeline(builders);
-
-        Process last = processes.get(processes.size() - 1);
-
-        last.getInputStream().transferTo(System.out);
-        last.getErrorStream().transferTo(System.err);
-
-        last.waitFor();
+        System.out.write(currentInput);
     }
 
     public static void main(String[] args) throws Exception {
