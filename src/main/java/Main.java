@@ -81,8 +81,6 @@ public class Main {
 
     static void executeCmd(String[] parts, boolean background) throws Exception {
 
-        
-
         redirection r = parseRedirection(parts);
 
         ProcessBuilder pb = new ProcessBuilder(r.commandParts);
@@ -321,6 +319,60 @@ public class Main {
         }
     }
 
+    static List<String[]> parsePipeline(String parts[]) {
+        List<String[]> commands = new ArrayList<>();
+        int start = 0;
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].equals("|")) {
+                commands.add(Arrays.copyOfRange(parts, start, i));
+                start = i + 1;
+            }
+        }
+        commands.add(Arrays.copyOfRange(parts, start, parts.length));
+        return commands;
+    }
+
+    static void executePipeline(String[] parts) throws Exception {
+
+        List<String[]> commands = parsePipeline(parts);
+
+        List<Process> processes = new ArrayList<>();
+
+        for (String[] cmd : commands) {
+
+            ProcessBuilder pb = new ProcessBuilder(cmd);
+            pb.directory(currentDir);
+
+            processes.add(pb.start());
+        }
+
+        // connect stdout -> stdin
+        for (int i = 0; i < processes.size() - 1; i++) {
+
+            Process current = processes.get(i);
+            Process next = processes.get(i + 1);
+
+            new Thread(() -> {
+                try (
+                        InputStream in = current.getInputStream();
+                        OutputStream out = next.getOutputStream()) {
+                    in.transferTo(out);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+        }
+
+        Process last = processes.get(processes.size() - 1);
+
+        last.getInputStream().transferTo(System.out);
+        last.getErrorStream().transferTo(System.err);
+
+        for (Process p : processes) {
+            p.waitFor();
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -331,9 +383,21 @@ public class Main {
             String command = parts[0];
             String rest = String.join(" ", Arrays.copyOfRange(parts, 1, parts.length));
             boolean background = false;
+            boolean pipe = false;
+            for (String part : parts) {
+                if (part.equals("|")) {
+                    pipe = true;
+                    break;
+                }
+            }
             if (parts.length > 0 && parts[parts.length - 1].equals("&")) {
                 background = true;
                 parts = Arrays.copyOf(parts, parts.length - 1);
+            }
+            if (pipe) {
+                executePipeline(parts);
+                reapJobs();
+                continue;
             }
             if (command.toLowerCase().equals("exit")) {
                 break;
