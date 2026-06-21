@@ -91,19 +91,40 @@ public class Main {
             Thread pipeThread = new Thread(() -> {
                 try {
                     p1.getInputStream().transferTo(p2.getOutputStream());
-                    p2.getOutputStream().close();
-                } catch (IOException e) {
+                } catch (IOException ignored) {
+                } finally {
+                    try {
+                        p2.getOutputStream().close();
+                    } catch (IOException ignored) {
+                    }
+                }
+            });
+
+            Thread outThread = new Thread(() -> {
+                try {
+                    p2.getInputStream().transferTo(System.out);
+                } catch (IOException ignored) {
+                }
+            });
+
+            Thread errThread = new Thread(() -> {
+                try {
+                    p2.getErrorStream().transferTo(System.err);
+                } catch (IOException ignored) {
                 }
             });
 
             pipeThread.start();
-
-            p2.getInputStream().transferTo(System.out);
-            p2.getErrorStream().transferTo(System.err);
+            outThread.start();
+            errThread.start();
 
             p2.waitFor();
-            p1.destroy();
+            if (p1.isAlive()) {
+                p1.destroy();
+            }
             pipeThread.join();
+            outThread.join();
+            errThread.join();
             return;
         }
 
