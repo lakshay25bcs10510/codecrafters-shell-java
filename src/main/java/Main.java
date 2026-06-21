@@ -336,41 +336,22 @@ public class Main {
 
         List<String[]> commands = parsePipeline(parts);
 
-        List<Process> processes = new ArrayList<>();
+        List<ProcessBuilder> builders = new ArrayList<>();
 
         for (String[] cmd : commands) {
-
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(currentDir);
-
-            processes.add(pb.start());
+            builders.add(pb);
         }
 
-        // connect stdout -> stdin
-        for (int i = 0; i < processes.size() - 1; i++) {
-
-            Process current = processes.get(i);
-            Process next = processes.get(i + 1);
-
-            new Thread(() -> {
-                try (
-                        InputStream in = current.getInputStream();
-                        OutputStream out = next.getOutputStream()) {
-                    in.transferTo(out);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }).start();
-        }
+        List<Process> processes = ProcessBuilder.startPipeline(builders);
 
         Process last = processes.get(processes.size() - 1);
 
         last.getInputStream().transferTo(System.out);
         last.getErrorStream().transferTo(System.err);
 
-        for (Process p : processes) {
-            p.waitFor();
-        }
+        last.waitFor();
     }
 
     public static void main(String[] args) throws Exception {
