@@ -81,53 +81,6 @@ public class Main {
 
     static void executeCmd(String[] parts, boolean background, int pipe) throws Exception {
 
-        if (pipe != -1) {
-            String[] left = Arrays.copyOfRange(parts, 0, pipe);
-            String[] right = Arrays.copyOfRange(parts, pipe + 1, parts.length);
-
-            Process p1 = new ProcessBuilder(left).directory(currentDir).start();
-            Process p2 = new ProcessBuilder(right).directory(currentDir).start();
-
-            Thread pipeThread = new Thread(() -> {
-                try {
-                    p1.getInputStream().transferTo(p2.getOutputStream());
-                } catch (IOException ignored) {
-                } finally {
-                    try {
-                        p2.getOutputStream().close();
-                    } catch (IOException ignored) {
-                    }
-                }
-            });
-
-            Thread outThread = new Thread(() -> {
-                try {
-                    p2.getInputStream().transferTo(System.out);
-                } catch (IOException ignored) {
-                }
-            });
-
-            Thread errThread = new Thread(() -> {
-                try {
-                    p2.getErrorStream().transferTo(System.err);
-                } catch (IOException ignored) {
-                }
-            });
-
-            pipeThread.start();
-            outThread.start();
-            errThread.start();
-
-            p2.waitFor();
-            if (p1.isAlive()) {
-                p1.destroy();
-            }
-            pipeThread.join();
-            outThread.join();
-            errThread.join();
-            return;
-        }
-
         redirection r = parseRedirection(parts);
 
         ProcessBuilder pb = new ProcessBuilder(r.commandParts);
@@ -376,14 +329,6 @@ public class Main {
             String command = parts[0];
             String rest = String.join(" ", Arrays.copyOfRange(parts, 1, parts.length));
             boolean background = false;
-            int pipe = -1;
-            for (int i = 0; i < parts.length; i++) {
-                String part = parts[i];
-                if (part.equals("|")) {
-                    pipe = i;
-                    break;
-                }
-            }
             if (parts.length > 0 && parts[parts.length - 1].equals("&")) {
                 background = true;
                 parts = Arrays.copyOf(parts, parts.length - 1);
