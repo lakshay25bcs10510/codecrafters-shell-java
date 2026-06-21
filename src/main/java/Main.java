@@ -79,7 +79,9 @@ public class Main {
 
     static List<Job> jobs = new ArrayList<>();
 
-    static void executeCmd(String[] parts, boolean background, int pipe) throws Exception {
+    static void executeCmd(String[] parts, boolean background) throws Exception {
+
+        
 
         redirection r = parseRedirection(parts);
 
@@ -340,7 +342,7 @@ public class Main {
             } else if (command.toLowerCase().equals("type")) {
                 System.out.println(type(rest));
             } else if (getExecutables(command) != null) {
-                executeCmd(parts, background, pipe);
+                executeCmd(parts, background);
             } else if (command.toLowerCase().equals("pwd")) {
                 System.out.println(currentDir.getAbsolutePath());
             } else if (command.toLowerCase().equals("cd")) {
